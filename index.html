@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Pipe Verifier Pro - Sofia Edris</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header with Creator Badge -->
+        <header class="app-header">
+            <div class="header-top">
+                <h1 class="app-title">
+                    <span class="title-icon">🚰</span>
+                    Pipe Verifier Pro
+                </h1>
+                <div class="creator-chip">
+                    <span class="creator-icon">👩‍💻</span>
+                    Sofia Edris
+                </div>
+            </div>
+            <p class="header-subtitle">Field Data Collection & Asset Verification</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- GPS Status Bar -->
+            <div class="gps-bar" id="gpsBar">
+                <div class="gps-status">
+                    <span class="gps-icon">📍</span>
+                    <span class="gps-text" id="gpsStatus">Waiting for GPS...</span>
+                </div>
+
+                <button class="gps-refresh" id="refreshGpsBtn" title="Refresh GPS">
+                    <span class="refresh-icon">🔄</span>
+                </button>
+            </div>
+            <!-- Location Alternatives Card -->
+<div class="location-alternatives-card">
+    <div class="card-header" style="margin-bottom: 10px;">
+        <h3 class="card-title" style="font-size: 1rem;">
+            <span class="card-icon">🗺️</span>
+            Location Alternatives (Use if GPS not available)
+        </h3>
+    </div>
+    
+    <div class="location-buttons">
+        <!-- IP Location Button -->
+        <button type="button" id="ipLocationBtn" class="location-btn ip-btn" title="Get approximate location from your IP address">
+            <span class="btn-icon">🌐</span>
+            <span class="btn-text">IP Location</span>
+            <span class="btn-badge">City Level</span>
+        </button>
+        
+        <!-- Map Selection Button -->
+        <button type="button" id="showMapBtn" class="location-btn map-btn" title="Select exact location on map">
+            <span class="btn-icon">🗺️</span>
+            <span class="btn-text">Select on Map</span>
+            <span class="btn-badge">Most Accurate</span>
+        </button>
+        
+        <!-- Manual Entry Button -->
+        <button type="button" id="manualEntryBtn" class="location-btn manual-btn" title="Enter coordinates manually">
+            <span class="btn-icon">📝</span>
+            <span class="btn-text">Manual Entry</span>
+            <span class="btn-badge">Expert Use</span>
+        </button>
+    </div>
+    
+    <!-- Map Container (Hidden by default) -->
+    <div id="mapContainer" class="map-container" style="display: none;">
+        <div id="mapSelector" style="height: 250px; border-radius: 8px;"></div>
+        <div class="map-actions">
+            <button type="button" id="confirmMapLocation" class="btn btn-primary" style="flex: 1; padding: 8px;">
+                <span class="btn-icon">✅</span>
+                Confirm This Location
+            </button>
+            <button type="button" id="cancelMapBtn" class="btn btn-secondary" style="flex: 0 0 auto; padding: 8px 16px;">
+                <span class="btn-icon">❌</span>
+                Cancel
+            </button>
+        </div>
+        <p class="input-hint">Tap on the map to set marker at exact pipe location</p>
+    </div>
+    
+    <!-- Manual Entry Panel (Hidden by default) -->
+    <div id="manualEntryPanel" class="manual-entry-panel" style="display: none;">
+        <div class="manual-coords-grid">
+            <div class="coord-field">
+                <label class="coord-label">Latitude:</label>
+                <input type="number" id="manualLat" class="modern-input" step="any" placeholder="e.g., 9.0248">
+            </div>
+            <div class="coord-field">
+                <label class="coord-label">Longitude:</label>
+                <input type="number" id="manualLng" class="modern-input" step="any" placeholder="e.g., 38.7469">
+            </div>
+        </div>
+        <div class="coord-actions">
+            <button type="button" id="applyManualCoords" class="btn btn-primary">
+                <span class="btn-icon">✅</span>
+                Apply Coordinates
+            </button>
+            <button type="button" id="cancelManualBtn" class="btn btn-secondary">
+                <span class="btn-icon">❌</span>
+                Cancel
+            </button>
+        </div>
+        <p class="input-hint">Enter coordinates in decimal degrees (e.g., 9.0248 for latitude)</p>
+    </div>
+    
+    <!-- Current Location Source Indicator -->
+    <div id="locationSourceIndicator" class="location-source" style="display: none;">
+        <span class="source-icon">📍</span>
+        <span class="source-text" id="locationSourceText">Using GPS location</span>
+    </div>
+</div>
+
+<!-- Quick Stats Cards - THIS WAS BELOW, KEEP IT HERE -->
+<div class="stats-grid" id="statsGrid">
+    <!-- Populated by JavaScript -->
+</div>
+
+            <!-- Quick Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <!-- Populated by JavaScript -->
+            </div>
+
+           <!-- Department Filter Pills - Updated to match your departments -->
+      <div class="filter-section">
+    <div class="filter-pills" id="deptPills">
+        <button class="pill active" data-dept="all">All</button>
+        <button class="pill" data-dept="maintenance">🔧 Dist & Maint</button>
+        <button class="pill" data-dept="customer-service">👥 Cust Service</button>
+        <button class="pill" data-dept="nrw">📊 NRW</button>
+        <button class="pill" data-dept="projects">🏗️ Projects</button>
+        <button class="pill" data-dept="operations">⚙️ Other</button>
+    </div>
+</div>
+
+            <!-- Form Card -->
+            <div class="card form-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-icon">📋</span>
+                        New Observation
+                    </h2>
+                </div>
+                
+                <form id="observationForm" class="modern-form">
+                    <!-- Two-column grid for form -->
+                    <div class="form-grid">
+                        <!-- Left Column -->
+                        <div class="form-col">
+                            <div class="input-group">
+                                <label class="input-label">
+                                    <span class="label-icon">🏢</span>
+                                    Department
+                                </label>
+                                <select id="department" class="modern-select" required>
+                                    <option value="" disabled selected>Select department</option>
+                                    <option value="maintenance"> Distribution and Maintenance</option>
+                                    <option value="customer-service">Customer Service and Billing</option>
+                                    <option value="nrw">NRW</option>
+                                    <option value="projects">Projects</option>
+                                    <option value="operations">Other</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="input-label">
+                                    <span class="label-icon">🔖</span>
+                                    Work Order #
+                                </label>
+                                <input type="text" id="workOrder" class="modern-input" placeholder="e.g., WO-2024-001" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="input-label">
+                                    <span class="label-icon">📍</span>
+                                    Location
+                                </label>
+                                <input type="text" id="location" class="modern-input" placeholder="Address or landmark" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="input-label">
+                                    <span class="label-icon">📏</span>
+                                    Pipe Material
+                                </label>
+                                <select id="pipeMaterial" class="modern-select" required>
+                                    <option value="" disabled selected>Select material</option>
+                                    <option value="HDPE">HDPE</option>
+                                    <option value="PVC">PVC</option>
+                                    <option value="JISPVC">JIS PVC</option>
+                                    <option value="ISOPVC">ISO PVC</option>
+                                    <option value="GS">GS</option>
+                                    <option value="MS">Mild Steel</option>
+                                    <option value="DI">Ductile Iron</option>
+                                    <option value="CI">Cast Iron</option>
+                                    <option value="AC">Asbestos Cement</option>
+                                    <option value="GI">Galvanized Iron</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="form-col">
+                            <div class="input-group">
+                                <label class="input-label">
+                                    <span class="label-icon">📊</span>
+                                    Asset Type
+                                </label>
+                                <select id="assetType" class="modern-select" required>
+                                    <option value="" disabled selected>Select asset type</option>
+                                    <option value="pipe">Pipe / Main Line</option>
+                                    <option value="bulk_meter">Bulk Meter</option>
+                                    <option value="gate_valve">Gate Valve</option>
+                                    <option value="fire_hydrant">Fire Hydrant</option>
+                                    <option value="air_valve">Air Valve</option>
+                                    <option value="pressure_gauge">Pressure Gauge</option>
+                                    <option value="flow_meter">Flow Meter</option>
+                                    <option value="chamber">Chamber / Manhole</option>
+                                    <option value="other">Other Asset</option>
+                                </select>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="input-label">
+                                    <span class="label-icon">📐</span>
+                                    Size (mm)
+                                </label>
+                                <input type="number" id="pipeSize" class="modern-input" placeholder="Diameter in mm">
+                            </div>
+
+                            <div class="input-group">
+                                <label class="input-label">
+                                    <span class="label-icon">📅</span>
+                                    Date
+                                </label>
+                                <input type="date" id="verificationDate" class="modern-input" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="input-label">
+                                    <span class="label-icon">👥</span>
+                                    Crew Name/ID
+
+                                </label>
+                                <input type="text" id="crewName" class="modern-input" placeholder="e.g., Crew A" required>
+                            </div>
+                            <div class="input-group">
+    <label class="input-label">
+        <span class="label-icon">📄</span>
+        Contract / Customer #
+    </label>
+    <input type="text" id="contractNumber" class="modern-input contract-field" 
+           placeholder="e.g., CTR-2024-12345 or Customer ID"
+           title="Enter contract number or customer ID">
+    <small class="input-hint">Contract number of the customer this work is for</small>
+</div>
+                        </div>
+                    </div>
+
+                    <!-- Full-width fields -->
+                    <div class="input-group full-width">
+                        <label class="input-label">
+                            <span class="label-icon">📸</span>
+                            Photo
+                        </label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="photo" accept="image/*" capture="environment" class="file-input">
+                            <span class="file-input-btn">Choose Photo</span>
+                        </div>
+                        <small class="input-hint">Take photo of exposed pipe or asset</small>
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label class="input-label">
+                            <span class="label-icon">📝</span>
+                            Notes
+                        </label>
+                        <textarea id="notes" class="modern-textarea" rows="2" placeholder="Additional observations..."></textarea>
+                    </div>
+
+                    <!-- GPS Coordinates Display -->
+                    <div class="gps-coords" id="gpsCoords">
+                        <span class="coord-label">Lat:</span>
+                        <span class="coord-value" id="latitude">--</span>
+                        <span class="coord-label">Lng:</span>
+                        <span class="coord-value" id="longitude">--</span>
+                        <span class="coord-label">Acc:</span>
+                        <span class="coord-value" id="accuracy">--</span>
+                        <span class="coord-unit">m</span>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-icon">💾</span>
+                            Save Observation
+                        </button>
+                        <button type="button" id="clearFormBtn" class="btn btn-secondary">
+                            <span class="btn-icon">🗑️</span>
+                            Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Observations Card -->
+            <div class="card observations-card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="card-icon">📊</span>
+                        Recent Observations
+                    </h2>
+                    <span class="badge" id="recordCount">0</span>
+                </div>
+
+                <!-- Asset Type Summary -->
+                <div class="asset-summary" id="assetSummary">
+                    <!-- Populated by JavaScript -->
+                </div>
+
+                <!-- Observations List -->
+                <div id="observationsList" class="observations-list">
+                    <div class="loading-state">
+                        <div class="loading-spinner"></div>
+                        <p>Loading observations...</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="syncBtn" class="btn btn-sync">
+                        <span class="btn-icon">🔄</span>
+                        Sync Data
+                    </button>
+                    <button id="exportBtn" class="btn btn-export">
+                        <span class="btn-icon">📥</span>
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>© 2026 Sofia Edris - Pipe Verification System v2.0</p>
+            <p class="footer-note">Data stored locally | GPS enabled</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
